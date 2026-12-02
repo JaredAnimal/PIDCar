@@ -12,12 +12,12 @@ const uint8_t START_BUTTON = 73, STOP_BUTTON = 74;
 const uint8_t STATUS_LED = 41;
 
 // First parameters to tune. PWM uses 0..255, not percent.
-const float BASE_PWM = 110.0f;   // CHANGED from 45: your tested speed
-const float STEERING_ERROR_PERCENT = 160.0f; // CHANGED from 50: 50 gave KP ~3 in sensor units, too weak to stay centered.
-const float KD_TO_KP_RATIO = 10.0f; // D uses error change per nominal 6 ms.
+const float BASE_PWM = 90.0f;   // CHANGED from 45: your tested speed
+const float STEERING_ERROR_PERCENT = 130.0f; // CHANGED from 50: 50 gave KP ~3 in sensor units, too weak to stay centered.
+const float KD_TO_KP_RATIO = 8.0f; // D uses error change per nominal 6 ms.
 // ADDED (PID): integral term. It builds up while the car stays on one side of
 // the line (a long or sharp curve), adding extra turn the longer the curve lasts.
-const float KI_TO_KP_RATIO = 5.0f; // Integral accumulation uses seconds.
+const float KI_TO_KP_RATIO = 3.0f; // Integral accumulation uses seconds.
 const float INTEGRAL_MAX_TURN = 60.0f; // Maximum integral contribution in PWM.
 const float INTEGRAL_DEADBAND = 80.0f;      // CHANGED from 300: now also removes a steady offset on straights.
 const float CENTER_OFFSET = -0.0565749235f;  // New-car calibration with existing POSITION weights and integer normalization.
@@ -53,7 +53,7 @@ const uint32_t MAX_RUN_MS = 120000;  // Backstop; increase if the slow course ne
 const int MIN_LINE_PEAK = 220;       // Normalized 0..1000. Initial guess.
 const int MIN_LINE_SUM = 300;
 const int BAR_DARK_LEVEL = 550; //DANGER DANGER should be 650, then 600,
-const uint8_t BAR_SENSOR_COUNT = 8;   // All eight sensors must see black. CONSIDER SEVEN INSTEAd OF EIGHT
+const uint8_t BAR_SENSOR_COUNT = 7;   // All eight sensors must see black. CONSIDER SEVEN INSTEAd OF EIGHT
 const uint8_t BAR_CONFIRM_READS = 2;  // Reject a one-sample all-black glitch.
 const bool STOP_AT_BAR = true;        // ADDED: set false to disable stopping entirely (testing only)
 
@@ -352,7 +352,7 @@ void loop() {
   if ((pdError > 0.0f && integral < 0.0f) || (pdError < 0.0f && integral > 0.0f)) {
     integral = 0.0f;
   }
-  const float pdTurn = 1.4*KP * pdError + KD * pdDelta;
+  const float pdTurn = 1.2*KP * pdError + KD * pdDelta;
   const float currentTurn = pdTurn + KI * integral;
   const bool saturated = (currentTurn >= MAX_TURN && pdError > 0.0f) ||
                          (currentTurn <= -MAX_TURN && pdError < 0.0f);
